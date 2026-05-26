@@ -8,6 +8,16 @@ export const metadata: Metadata = {
     "Review demo KDP Amazon Ads performance and optimization opportunities in the Acosly dashboard.",
 };
 
+type DashboardPageProps = {
+  searchParams: Promise<{
+    amazon_status?: string | string[] | undefined;
+  }>;
+};
+
+function firstSearchParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
 const stats = [
   { label: "Total Spend", value: "$428.20" },
   { label: "Sales", value: "$1,920.00" },
@@ -75,7 +85,12 @@ function recommendationClasses(recommendation: string) {
   return "bg-[#F8F8F6] text-[#555555]";
 }
 
-export default function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: DashboardPageProps) {
+  const params = await searchParams;
+  const amazonStatus = firstSearchParam(params.amazon_status);
+
   return (
     <div className="min-h-screen bg-[#F8F8F6] text-[#1A1A1A]">
       <div className="lg:flex">
@@ -103,6 +118,15 @@ export default function DashboardPage() {
                 Connect Amazon Ads
               </Link>
             </header>
+
+            {amazonStatus === "received" ? (
+              <section className="mt-8 rounded-3xl border border-[#0F6E56]/20 bg-[#0F6E56]/10 p-5">
+                <p className="leading-7 text-[#1A1A1A]">
+                  Amazon authorization code was received. Token exchange is not
+                  active yet. This confirms the callback route is working.
+                </p>
+              </section>
+            ) : null}
 
             <section className="mt-8 rounded-3xl border border-[#0F6E56]/20 bg-[#0F6E56]/10 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
               <p className="leading-7 text-[#1A1A1A]">

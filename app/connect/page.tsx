@@ -14,6 +14,28 @@ const navLinks = [
   { label: "Terms", href: "/terms" },
 ];
 
+type ConnectPageProps = {
+  searchParams: Promise<{
+    amazon_status?: string | string[] | undefined;
+  }>;
+};
+
+function firstSearchParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function amazonStatusNotice(status: string | undefined) {
+  if (status === "error") {
+    return "Amazon authorization was cancelled or returned an error. Please try again.";
+  }
+
+  if (status === "missing") {
+    return "Amazon authorization did not return the expected information. Please try again.";
+  }
+
+  return null;
+}
+
 const authorizationSteps = [
   "You click Continue with Amazon",
   "Amazon shows a secure authorization screen",
@@ -42,7 +64,10 @@ const footerLinks = [
   { label: "Dashboard", href: "/dashboard" },
 ];
 
-export default function ConnectPage() {
+export default async function ConnectPage({ searchParams }: ConnectPageProps) {
+  const params = await searchParams;
+  const notice = amazonStatusNotice(firstSearchParam(params.amazon_status));
+
   return (
     <div className="min-h-screen bg-[#F8F8F6] text-[#1A1A1A]">
       <header className="sticky top-0 z-50 border-b border-[#E0E0E0] bg-white/90 backdrop-blur-xl">
@@ -82,6 +107,11 @@ export default function ConnectPage() {
                 request access to your advertising data. We never ask for or
                 store your Amazon login password.
               </p>
+              {notice ? (
+                <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold leading-6 text-amber-900">
+                  {notice}
+                </p>
+              ) : null}
             </div>
 
             <div className="mt-10 rounded-3xl border border-[#E0E0E0] bg-[#F8F8F6] p-6">
